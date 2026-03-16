@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>招聘数据导入工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            color: #1f2937;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card h2 .step {
+            background: #4f46e5;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        .method {
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .method:hover {
+            border-color: #4f46e5;
+            background: #f9fafb;
+        }
+
+        .method.active {
+            border-color: #4f46e5;
+            background: #eef2ff;
+        }
+
+        .method-title {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .method-desc {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            resize: vertical;
+            font-family: monospace;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #4f46e5;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: #4f46e5;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #4338ca;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.4);
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f0fdf4;
+            border: 1px solid #86efac;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .result.success {
+            display: block;
+        }
+
+        .result h3 {
+            color: #065f46;
+            margin-bottom: 10px;
+        }
+
+        .result pre {
+            background: #1f2937;
+            color: #4ade80;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 0.85rem;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .instructions {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 15px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 20px;
+        }
+
+        .instructions h4 {
+            color: #92400e;
+            margin-bottom: 10px;
+        }
+
+        .instructions ol {
+            margin-left: 20px;
+            color: #78350f;
+            line-height: 1.8;
+        }
+
+        .instructions li {
+            margin-bottom: 5px;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+        }
+
+        .preview-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .preview-table th,
+        .preview-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .preview-table th {
+            background: #f9fafb;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .preview-table tr:hover {
+            background: #f9fafb;
+        }
+
+        .action-bar {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📥 招聘数据导入工具</h1>
+            <p>将飞书表格数据导入到求职招聘平台</p>
+        </div>
+
+        <div class="card">
+            <h2><span class="step">1</span> 选择导入方式</h2>
+            
+            <div class="method active" onclick="selectMethod('copy')" id="method-copy">
+                <div class="method-title">📋 复制粘贴表格数据</div>
+                <div class="method-desc">从飞书表格复制数据，粘贴到下方文本框中</div>
+            </div>
+            
+            <div class="method" onclick="selectMethod('csv')" id="method-csv">
+                <div class="method-title">📄 上传 CSV 文件</div>
+                <div class="method-desc">导出飞书表格为CSV文件，然后上传</div>
+            </div>
+            
+            <div class="method" onclick="selectMethod('json')" id="method-json">
+                <div class="method-title">📝 粘贴 JSON 数据</div>
+                <div class="method-desc">直接粘贴JSON格式的职位数据</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2><span class="step">2</span> 导入数据</h2>
+            
+            <div class="instructions">
+                <h4>📖 操作说明（从飞书表格复制数据）</h4>
+                <ol>
+                    <li>打开飞书多维表格</li>
+                    <li>选中需要导入的数据（可以全选 Ctrl+A）</li>
+                    <li>复制（Ctrl+C）</li>
+                    <li>粘贴到下方文本框中（Ctrl+V）</li>
+                    <li>点击"解析并导入"按钮</li>
+                </ol>
+            </div>
+
+            <div id="input-area-copy">
+                <textarea id="tableData" placeholder="请在此处粘贴从飞书表格复制的数据...
+
+示例格式：
+公司名称	职位名称	工作地点	薪资	截止日期	学历要求	职位描述
+阿里巴巴	前端工程师	杭州	20k-30k	2026-04-15	本科及以上	负责淘宝前端开发"></textarea>
+            </div>
+
+            <div id="input-area-csv" style="display:none;">
+                <div class="file-input-wrapper">
+                    <button class="btn btn-primary">📁 选择 CSV 文件</button>
+                    <input type="file" id="csvFile" accept=".csv" onchange="handleCSV(this)">
+                </div>
+                <textarea id="csvData" placeholder="CSV内容将显示在这里..." style="margin-top:15px; display:none;"></textarea>
+            </div>
+
+            <div id="input-area-json" style="display:none;">
+                <textarea id="jsonData" placeholder='请粘贴JSON格式的职位数据，例如：
+[
+  {
+    "company": "阿里巴巴",
+    "title": "前端工程师",
+    "location": "杭州",
+    "salary": "20k-30k",
+    "deadline": "2026-04-15"
+  }
+]'></textarea>
+            </div>
+
+            <div class="action-bar">
+                <button class="btn btn-primary" onclick="parseAndImport()" id="importBtn">
+                    🔍 解析并导入
+                </button>
+                <button class="btn btn-success" onclick="saveToJobs()" id="saveBtn" style="display:none;">
+                    💾 保存到招聘平台
+                </button>
+            </div>
+
+            <div class="result" id="resultArea">
+                <h3>✅ 解析成功！</h3>
+                <p>共解析到 <span id="jobCount">0</span> 条职位数据</p>
+                <div id="previewArea"></div>
+            </div>
+        </div>
+
+        <div class="card" id="exportCard" style="display:none;">
+            <h2><span class="step">3</span> 导出数据</h2>
+            <p>将以下数据复制，然后在 jobs.html 页面中导入，或直接下载JSON文件：</p>
+            <pre id="exportData"></pre>
+            <div class="action-bar">
+                <button class="btn btn-primary" onclick="copyExportData()">📋 复制数据</button>
+                <button class="btn btn-success" onclick="downloadJSON()">⬇️ 下载JSON文件</button>
+                <a href="jobs.html" class="btn" style="background:#6b7280; color:white; text-decoration:none;">🏠 返回招聘平台</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentMethod = 'copy';
+        let parsedJobs = [];
+
+        function selectMethod(method) {
+            currentMethod = method;
+            
+            // 更新选中状态
+            document.querySelectorAll('.method').forEach(el => el.classList.remove('active'));
+            document.getElementById('method-' + method).classList.add('active');
+            
+            // 显示对应输入区域
+            document.getElementById('input-area-copy').style.display = method === 'copy' ? 'block' : 'none';
+            document.getElementById('input-area-csv').style.display = method === 'csv' ? 'block' : 'none';
+            document.getElementById('input-area-json').style.display = method === 'json' ? 'block' : 'none';
+        }
+
+        function handleCSV(input) {
+            const file = input.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('csvData').value = e.target.result;
+                document.getElementById('csvData').style.display = 'block';
+            };
+            reader.readAsText(file);
+        }
+
+        function parseAndImport() {
+            const btn = document.getElementById('importBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading"></span> 解析中...';
+
+            try {
+                if (currentMethod === 'copy') {
+                    parseTableData();
+                } else if (currentMethod === 'csv') {
+                    parseCSVData();
+                } else if (currentMethod === 'json') {
+                    parseJSONData();
+                }
+            } catch (e) {
+                alert('解析失败：' + e.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '🔍 解析并导入';
+            }
+        }
+
+        function parseTableData() {
+            const text = document.getElementById('tableData').value.trim();
+            if (!text) {
+                alert('请输入数据');
+                return;
+            }
+
+            // 尝试解析制表符分隔的数据
+            const lines = text.split('\n').filter(line => line.trim());
+            if (lines.length < 2) {
+                alert('数据格式不正确，请确保包含表头和至少一条数据');
+                return;
+            }
+
+            // 解析表头
+            const headers = lines[0].split('\t').map(h => h.trim());
+            
+            parsedJobs = [];
+            for (let i = 1; i < lines.length; i++) {
+                const values = lines[i].split('\t');
+                const job = createJobFromData(headers, values);
+                if (job) parsedJobs.push(job);
+            }
+
+            showResult();
+        }
+
+        function parseCSVData() {
+            const text = document.getElementById('csvData').value.trim();
+            if (!text) {
+                alert('请选择CSV文件');
+                return;
+            }
+
+            const lines = text.split('\n').filter(line => line.trim());
+            const headers = parseCSVLine(lines[0]);
+            
+            parsedJobs = [];
+            for (let i = 1; i < lines.length; i++) {
+                const values = parseCSVLine(lines[i]);
+                const job = createJobFromData(headers, values);
+                if (job) parsedJobs.push(job);
+            }
+
+            showResult();
+        }
+
+        function parseJSONData() {
+            const text = document.getElementById('jsonData').value.trim();
+            if (!text) {
+                alert('请输入JSON数据');
+                return;
+            }
+
+            try {
+                const data = JSON.parse(text);
+                if (Array.isArray(data)) {
+                    parsedJobs = data.map((item, index) => ({
+                        id: 'imported_' + Date.now() + '_' + index,
+                        type: item.type || 'company',
+                        title: item.title || item.job_name || item.职位 || '未知职位',
+                        company: item.company || item.company_name || item.公司 || '未知公司',
+                        location: item.location || item.city || item.工作地点 || '未知',
+                        salary: item.salary || item.wage || item.薪资 || '面议',
+                        deadline: formatDeadline(item.deadline || item.end_time || item.截止日期),
+                        education: item.education || item.education_cn || item.学历 || '本科及以上',
+                        description: item.description || item.contents || item.职位描述 || '暂无描述',
+                        tags: item.tags || [item.type === 'school' ? '校招' : '社招'],
+                        link: item.link || item.job_url || item.链接 || '#',
+                        source: 'imported'
+                    }));
+                    showResult();
+                } else {
+                    throw new Error('数据必须是数组格式');
+                }
+            } catch (e) {
+                alert('JSON解析失败：' + e.message);
+            }
+        }
+
+        function parseCSVLine(line) {
+            const values = [];
+            let current = '';
+            let inQuotes = false;
+            
+            for (let i = 0; i < line.length; i++) {
+                const char = line[i];
+                if (char === '"') {
+                    inQuotes = !inQuotes;
+                } else if (char === ',' && !inQuotes) {
+                    values.push(current.trim());
+                    current = '';
+                } else {
+                    current += char;
+                }
+            }
+            values.push(current.trim());
+            return values;
+        }
+
+        function createJobFromData(headers, values) {
+            if (values.length < 2) return null;
+
+            const data = {};
+            headers.forEach((header, index) => {
+                data[header.toLowerCase()] = values[index] || '';
+            });
+
+            return {
+                id: 'imported_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9),
+                type: detectType(data) || 'company',
+                title: data['职位名称'] || data['职位'] || data['title'] || data['job_name'] || values[1] || '未知职位',
+                company: data['公司名称'] || data['公司'] || data['company'] || data['company_name'] || values[0] || '未知公司',
+                location: data['工作地点'] || data['城市'] || data['location'] || data['city'] || values[2] || '未知',
+                salary: data['薪资'] || data['薪资范围'] || data['salary'] || data['wage'] || values[3] || '面议',
+                deadline: formatDeadline(data['截止日期'] || data['截止时间'] || data['deadline'] || data['end_time'] || values[4]),
+                education: data['学历要求'] || data['学历'] || data['education'] || values[5] || '本科及以上',
+                description: data['职位描述'] || data['描述'] || data['description'] || data['contents'] || values[6] || '暂无描述',
+                tags: ['校招', data['工作地点'] || data['城市'] || ''].filter(Boolean),
+                link: data['申请链接'] || data['链接'] || data['link'] || data['job_url'] || values[7] || '#',
+                source: 'imported'
+            };
+        }
+
+        function detectType(data) {
+            const text = JSON.stringify(data).toLowerCase();
+            if (text.includes('教师') || text.includes('教授') || text.includes('辅导员') || text.includes('学校') || text.includes('大学')) {
+                return 'school';
+            }
+            return 'company';
+        }
+
+        function formatDeadline(dateStr) {
+            if (!dateStr) {
+                // 默认30天后
+                const d = new Date();
+                d.setDate(d.getDate() + 30);
+                return d.toISOString().split('T')[0];
+            }
+            
+            // 尝试解析各种日期格式
+            const date = new Date(dateStr);
+            if (!isNaN(date.getTime())) {
+                return date.toISOString().split('T')[0];
+            }
+            
+            // 尝试匹配 2026-04-15 格式
+            const match = dateStr.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+            if (match) {
+                return `${match[1]}-${match[2].padStart(2, '0')}-${match[3].padStart(2, '0')}`;
+            }
+            
+            return '2026-12-31';
+        }
+
+        function showResult() {
+            document.getElementById('jobCount').textContent = parsedJobs.length;
+            document.getElementById('resultArea').classList.add('success');
+            document.getElementById('saveBtn').style.display = 'inline-flex';
+
+            // 显示预览
+            let previewHTML = '<table class="preview-table"><tr><th>公司</th><th>职位</th><th>地点</th><th>薪资</th><th>截止</th></tr>';
+            parsedJobs.slice(0, 5).forEach(job => {
+                previewHTML += `<tr>
+                    <td>${job.company}</td>
+                    <td>${job.title}</td>
+                    <td>${job.location}</td>
+                    <td>${job.salary}</td>
+                    <td>${job.deadline}</td>
+                </tr>`;
+            });
+            if (parsedJobs.length > 5) {
+                previewHTML += `<tr><td colspan="5" style="text-align:center; color:#6b7280;">... 还有 ${parsedJobs.length - 5} 条数据 ...</td></tr>`;
+            }
+            previewHTML += '</table>';
+            document.getElementById('previewArea').innerHTML = previewHTML;
+
+            // 显示导出区域
+            document.getElementById('exportCard').style.display = 'block';
+            document.getElementById('exportData').textContent = JSON.stringify(parsedJobs, null, 2);
+
+            // 保存到localStorage供jobs.html使用
+            localStorage.setItem('pendingImportJobs', JSON.stringify(parsedJobs));
+        }
+
+        function saveToJobs() {
+            if (parsedJobs.length === 0) return;
+
+            // 获取现有数据
+            const existing = localStorage.getItem('jobs');
+            let jobs = existing ? JSON.parse(existing) : [];
+            
+            // 添加新数据
+            jobs = jobs.concat(parsedJobs);
+            
+            // 保存
+            localStorage.setItem('jobs', JSON.stringify(jobs));
+            localStorage.removeItem('pendingImportJobs');
+            
+            alert(`✅ 成功导入 ${parsedJobs.length} 条职位数据！\n\n即将跳转到招聘平台页面...`);
+            window.location.href = 'jobs.html';
+        }
+
+        function copyExportData() {
+            const data = document.getElementById('exportData').textContent;
+            navigator.clipboard.writeText(data).then(() => {
+                alert('✅ 数据已复制到剪贴板！');
+            });
+        }
+
+        function downloadJSON() {
+            const data = JSON.stringify(parsedJobs, null, 2);
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `jobs_import_${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
